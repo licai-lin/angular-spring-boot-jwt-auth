@@ -66,17 +66,15 @@ Deploy the two directories independently using the [production checklist](full-s
 
 ## Automatic deployments
 
-[Backend CI](.github/workflows/backend.yml) and [frontend CI](.github/workflows/frontend.yml) run independently for pull requests targeting main and pushes to main. You can also start either workflow manually to run tests and builds without deploying.
+[Backend CI/CD](.github/workflows/backend.yml) and [frontend CI/CD](.github/workflows/frontend.yml) run independently. Pull requests targeting main and manual runs only test and build. On a push to main, each changed app deploys once its own checks pass.
 
 ```text
 Push to main
-├── backend/  → Spring Boot tests, Docker build → check API health and login CORS
-├── frontend/ → Angular tests, production build → check the login page
-└── Only files outside both folders → no app workflow
+├── backend/  → Maven tests → Docker build → deploy API → check health and login CORS
+├── frontend/ → Angular tests → production build → deploy UI → check login page
+└── No changes under either folder → no deployment
 ```
 
-Vercel builds through its Git integration in parallel with CI. Each project's vercel.json compares its own folder with the last successful deployment on that branch. Exit code 0 skips an unchanged build. If the previous revision is missing, the project builds to avoid losing changes. Both apps build when both folders change.
+Each Vercel project disables automatic Git deployments, including previews. GitHub Actions uses the Vercel CLI from the repository root. Vercel builds the tested commit with the configured project root and production settings. If both apps change, one can deploy even if the other fails. A failed post-deployment check reports an error without rolling back.
 
-After CI passes on main, each workflow waits for its own Vercel commit status before checking the live site. Use pull requests and wait for tests before merging. A failed check on a direct push does not block or roll back the release.
-
-Production credentials stay in Vercel. The workflows use GitHub's read-only token. If project names or domains change, update the [deployment check](.github/scripts/check-production.sh) and the frontend workflow's API origin.
+See the [deployment checklist](full-stack-notes/production-checklist.md#selective-deployments) for the four GitHub secret names. Database credentials and JWT keys stay in Vercel.

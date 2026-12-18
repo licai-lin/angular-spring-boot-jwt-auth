@@ -29,6 +29,8 @@ The ignored backend/.env keeps local Docker credentials separate from PROD_DB_UR
 
 ## Selective deployments
 
-- [ ] Keep the two Vercel Git projects on main with root directories backend and frontend. Each vercel.json runs its ignore command relative to its project root. Vercel supplies VERCEL_GIT_PREVIOUS_SHA. No new secrets are required.
-- [ ] Confirm pushes affecting one folder skip the other build. The initial rollout touches both projects. If a previous successful revision is missing, the build proceeds. For settings-only changes, redeploy the affected project with the ignore step bypassed.
-- [ ] Keep each Vercel status name in .github/scripts/check-production.sh aligned with the GitHub commit status. CI verifies deployments independently and cannot prevent a direct push from going live.
+- [ ] Set GitHub Actions repository secrets VERCEL_TOKEN and VERCEL_ORG_ID for the Vercel team. Use a token scoped to the team with deployment access. Check its expiry.
+- [ ] Match VERCEL_BACKEND_PROJECT_ID to the container project rooted at backend and VERCEL_FRONTEND_PROJECT_ID to the Angular project rooted at frontend. Each workflow maps its own ID to VERCEL_PROJECT_ID in the deploy step only. Run the Vercel CLI from the repository root.
+- [ ] Keep git.deploymentEnabled false in both vercel.json files to prevent duplicate Git deployments and automatic previews. No deploy hooks or additional Actions secrets are needed. Keep application secrets in the corresponding Vercel production environment.
+- [ ] On the first push to main, verify both projects build from Actions after their respective tests pass. Subsequent changes under one app should deploy only that app. Pull requests and manual runs only test and build.
+- [ ] Check the production URLs in .github/scripts/check-production.sh and the public API origin in the frontend workflow after a domain change. If a post-deployment check fails, review the logs and roll back in Vercel if necessary.
