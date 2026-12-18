@@ -26,3 +26,9 @@ The ignored backend/.env keeps local Docker credentials separate from PROD_DB_UR
 - [ ] Set root directory to frontend, build command to npm run build and output to dist/authdemo/browser. Set API_ORIGIN to the public HTTPS API origin with no trailing slash. Rebuild after changing it. Verify that the browser sends /api/v1 requests to this origin and that the login page loads leaf.svg and valley.svg. The value becomes public JavaScript. Keep all other settings on the backend.
 - [ ] Test direct navigation to /login and /reset-password, registration, rotation, logout, password changes and rejected origins. Use separate environments for previews. Avoid wildcard CORS.
 - [ ] Before public launch, review registration email disclosure, demo data retention, account deletion and export, abuse controls and logging. Never record passwords, Authorization headers, reset fragments, tokens or database URLs with credentials.
+
+## Selective deployments
+
+- [ ] Keep the two Vercel Git projects on main with root directories backend and frontend. Each vercel.json runs its ignore command relative to its project root. Vercel supplies VERCEL_GIT_PREVIOUS_SHA. No new secrets are required.
+- [ ] Confirm pushes affecting one folder skip the other build. The initial rollout touches both projects. If a previous successful revision is missing, the build proceeds. For settings-only changes, redeploy the affected project with the ignore step bypassed.
+- [ ] Keep each Vercel status name in .github/scripts/check-production.sh aligned with the GitHub commit status. CI verifies deployments independently and cannot prevent a direct push from going live.

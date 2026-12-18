@@ -66,19 +66,17 @@ Deploy the two directories independently using the [production checklist](full-s
 
 ## Automatic deployments
 
-[GitHub Actions](.github/workflows/ci.yml) runs the backend and frontend jobs in parallel on pull requests targeting main and pushes to main. You can also run both jobs manually from the Actions tab.
+[Backend CI](.github/workflows/backend.yml) and [frontend CI](.github/workflows/frontend.yml) run independently for pull requests targeting main and pushes to main. You can also start either workflow manually to run tests and builds without deploying.
 
 ```text
-Pull request → Spring Boot tests + Docker build
-             → Angular tests + production build
-
 Push to main
-├── GitHub Actions runs both jobs again
-├── Vercel builds and deploys through its Git integration
-└── After CI passes, Actions checks both Vercel commit statuses
-    └── Verify the login page, API health and login CORS policy
+├── backend/  → Spring Boot tests, Docker build → check API health and login CORS
+├── frontend/ → Angular tests, production build → check the login page
+└── Only files outside both folders → no app workflow
 ```
 
-Use pull requests and wait for both test jobs before merging. A direct push starts CI and deployment independently. A failed check reports an error and does not roll back a deployment. Manual workflow runs skip the production check.
+Vercel builds through its Git integration in parallel with CI. Each project's vercel.json compares its own folder with the last successful deployment on that branch. Exit code 0 skips an unchanged build. If the previous revision is missing, the project builds to avoid losing changes. Both apps build when both folders change.
 
-Production credentials stay in Vercel. The workflow uses GitHub's read-only token and needs no Vercel token. If either Vercel project is renamed or a domain changes, update the [deployment check](.github/scripts/check-production.sh) and the frontend build origin in the workflow. The check expects both project statuses for the pushed commit.
+After CI passes on main, each workflow waits for its own Vercel commit status before checking the live site. Use pull requests and wait for tests before merging. A failed check on a direct push does not block or roll back the release.
+
+Production credentials stay in Vercel. The workflows use GitHub's read-only token. If project names or domains change, update the [deployment check](.github/scripts/check-production.sh) and the frontend workflow's API origin.
