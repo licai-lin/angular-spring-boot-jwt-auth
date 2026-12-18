@@ -1,0 +1,10 @@
+spring:
+  mail:
+    host: smtp.example.invalid
+authlab:
+  jwt:
+    issuer: https://authlab.test
+    audience: authlab-api
+  recovery:
+    from: accounts@authlab.test
+    origin: https://ui.authlab.test

@@ -1,0 +1,69 @@
+<h1>{{ register ? 'Create an account' : 'Welcome back' }}</h1>
+<p class="subtitle">
+  {{ register ? 'Register for AuthDemo' : 'Log in to your AuthDemo account' }}
+</p>
+@if (message) {
+  <p role="status">{{ message }}</p>
+}
+<form #form (submit)="$event.preventDefault(); submit(form)">
+  <label for="email">Email address</label>
+  <div class="relative">
+    <svg class="field-icon" viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="2" y="4" width="20" height="16" rx="3" />
+      <path d="m3 6 9 7 9-7" />
+    </svg>
+    <input
+      id="email"
+      class="indent-icon"
+      type="email"
+      name="email"
+      autocomplete="email"
+      maxlength="255"
+      required
+      placeholder="you@example.com"
+    />
+  </div>
+  <div class="flex justify-between items-baseline">
+    <label for="password">Password</label>
+    @if (!register) {
+      <a routerLink="/forgot-password" class="text-sm font-semibold text-forest hover:underline"
+        >Forgot password?</a
+      >
+    }
+  </div>
+  <div class="relative">
+    <svg class="field-icon" viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="4" y="10" width="16" height="12" rx="3" />
+      <path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v2" />
+    </svg>
+    <input
+      id="password"
+      class="indent-icon"
+      [type]="toggle.visible() ? 'text' : 'password'"
+      name="password"
+      [autocomplete]="register ? 'new-password' : 'current-password'"
+      required
+      [attr.aria-describedby]="register ? 'password-hint' : null"
+      [placeholder]="register ? '8–24 characters' : 'Enter your password'"
+    />
+    <button #toggle appPasswordToggle="password"></button>
+  </div>
+  @if (register) {
+    <p id="password-hint" class="mt-2 text-sm text-muted">{{ passwordHint }}</p>
+    <app-details />
+  }
+  @if (error()) {
+    <p role="alert">{{ error() }}</p>
+  }
+  <button class="primary" [disabled]="account.busy()">
+    {{ account.busy() ? 'Please wait…' : register ? 'Create account' : 'Log in' }}
+    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7" /></svg>
+  </button>
+</form>
+<p class="secondary">
+  @if (register) {
+    Already have an account? <a routerLink="/login">Log in</a>
+  } @else {
+    Don’t have an account? <a routerLink="/register">Register</a>
+  }
+</p>

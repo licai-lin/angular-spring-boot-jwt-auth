@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 128">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#e0efe6"/><stop offset=".65" stop-color="#fff4d6"/></linearGradient>
+<filter id="grain"><feTurbulence baseFrequency=".68" numOctaves="3" stitchTiles="stitch"/></filter>
+<path id="pine" d="M0 0 -1-8 -9-7 -4-16 -8-14 -3-24 -6-22 -2-32 -4-30 0-46 4-30 2-32 6-22 3-24 8-14 4-16 9-7 1-8 1 0Z"/>
+<g id="grove"><use href="#pine"/><use href="#pine" transform="translate(11 3) scale(.8)"/><use href="#pine" transform="translate(23 4) scale(1.35)"/><use href="#pine" transform="translate(34 6) scale(.86)"/></g>
+</defs>
+<path fill="url(#sky)" d="M0 0h448v128H0z"/>
+<circle fill="#f8be60" cx="224" cy="62" r="29"/>
+<path fill="#fffdf2" d="M37 42q8-5 19-5q10-16 27-3q17-1 24 8M311 52q9-7 23-6q8-10 19-4q9-14 22-6q6 3 8 9l22 7"/>
+<path fill="none" stroke="#395747" stroke-linecap="round" stroke-width="1.6" d="M264 30q5 0 7 4q2-5 7-6m7 14q4 0 6 3q2-4 6-4m-50-19q3 0 5 2q1-3 4-4"/>
+<path fill="#bed5b5" d="M0 46q50-1 110 21t95 7q41-14 78-5t85-9l80-13v81H0"/>
+<path fill="#91b595" d="M0 54Q50 46 148 75T310 80T448 42v86H0"/>
+<path fill="#659781" d="M448 55C350 51 300 92 154 99L0 59v69h448"/>
+<path fill="#a6c477" d="M0 69Q98 62 196 90T448 96v32H0"/>
+<path fill="#f9e9b8" d="M238 86q-57 5-9 12t-73 30h65q76-24 16-32t8-10"/>
+<g fill="#397860"><use href="#grove" transform="translate(60 87) scale(.63)"/><use href="#grove" transform="translate(331 88) scale(.55)"/><use href="#grove" transform="translate(367 89) scale(.85)"/></g>
+<path fill="#427c60" d="M0 71q103 8 181 57H0M448 67q-89 7-188 61h188"/>
+<g fill="#205844"><use href="#grove" transform="translate(6 107) scale(1.4)"/><use href="#grove" transform="translate(61 120) scale(.88)"/><use href="#grove" transform="translate(447 103) scale(-1.4 1.4)"/><use href="#grove" transform="translate(385 119) scale(-.82 .82)"/></g>
+<path fill="#205844" d="M0 91q75 17 142 37H0M448 86q-52 14-144 42h144"/>
+<path filter="url(#grain)" opacity=".17" d="M0 0h448v128H0z"/>
+</svg>

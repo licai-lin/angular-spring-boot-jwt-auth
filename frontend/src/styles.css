@@ -1,0 +1,76 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/dm-sans/index.css';
+@theme {
+  --color-forest: #21634e;
+  --color-muted: #64716b;
+}
+body {
+  font-family: 'DM Sans Variable', sans-serif;
+  color: #192f27;
+  background: #f6f8f4;
+}
+app-root {
+  @apply min-h-dvh flex flex-col;
+}
+h1 {
+  @apply text-center text-[30px] font-bold tracking-tight;
+}
+.subtitle {
+  @apply text-center text-muted mt-1 text-[15px];
+}
+.secondary {
+  @apply mt-6 text-center text-sm text-muted;
+}
+.secondary a {
+  @apply text-forest font-bold ml-1 hover:underline;
+}
+button,
+a {
+  @apply cursor-pointer transition-colors;
+}
+button:disabled {
+  @apply opacity-60 cursor-wait;
+}
+.outline-action {
+  @apply border border-forest/50 text-forest rounded-lg px-4 py-2 hover:bg-forest/5;
+}
+.primary {
+  @apply flex w-full justify-center items-center gap-2 mt-7 h-12 bg-forest text-white font-semibold rounded-xl hover:bg-[#174735];
+}
+label {
+  @apply block mt-5 mb-2 text-sm font-semibold;
+}
+form > label:first-child {
+  @apply mt-7;
+}
+input {
+  @apply block w-full border border-[#d5dcd7] rounded-xl px-4 h-12 placeholder:text-[#859089] focus:outline-2 focus:outline-forest/50 transition-shadow;
+}
+.indent-icon {
+  @apply px-11;
+}
+svg {
+  @apply size-5 fill-none stroke-current;
+  stroke-width: 1.7;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.field-icon {
+  @apply absolute top-3.5 left-4 text-muted pointer-events-none;
+}
+[role='alert'],
+[role='status'] {
+  @apply mt-4 text-sm text-center text-forest;
+}
+[role='alert'] {
+  @apply text-red-800;
+}
+dl div {
+  @apply py-4;
+}
+dt {
+  @apply text-muted text-sm mb-1;
+}
+.password-input {
+  @apply pr-14;
+}

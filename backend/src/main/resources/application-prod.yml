@@ -1,0 +1,40 @@
+spring:
+  mail:
+    host: ${SMTP_HOST:smtp.invalid}
+    port: ${SMTP_PORT:587}
+    username: ${SMTP_USERNAME:}
+    password: ${SMTP_PASSWORD:}
+  main:
+    banner-mode: "off"
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+  flyway:
+    url: ${DB_URL}
+    user: ${FLYWAY_USERNAME}
+    password: ${FLYWAY_PASSWORD}
+
+logging:
+  structured:
+    format:
+      console: ecs
+    ecs:
+      service:
+        environment: prod
+
+authlab:
+  recovery:
+    from: ${MAIL_FROM:}
+    origin: ${FRONTEND_ORIGIN}
+  jwt:
+    issuer: ${JWT_ISSUER}
+    audience: ${JWT_AUDIENCE}
+    access-lifetime: 15m
+    session-lifetime: 30d
+  keys:
+    private-path: ${JWT_PRIVATE_KEY_PATH}
+    public-path: ${JWT_PUBLIC_KEY_PATH}
+
+server:
+  port: ${PORT:8080}

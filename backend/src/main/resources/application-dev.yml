@@ -1,0 +1,47 @@
+spring:
+  mail:
+    host: ${SMTP_HOST:smtp.gmail.com}
+    port: ${SMTP_PORT:587}
+    username: ${SMTP_USERNAME:}
+    password: ${SMTP_PASSWORD:}
+  config:
+    import: optional:file:./.env[.properties]
+  datasource:
+    url: jdbc:postgresql://localhost:${DB_PORT:55437}/authlab
+    username: ${DB_USERNAME:authlab}
+    password: ${DB_PASSWORD}
+
+logging:
+  file:
+    name: ${LOG_PATH:./logs}/authlab.log
+  level:
+    com.springx.authdemo: DEBUG
+  logback:
+    rollingpolicy:
+      max-file-size: 10MB
+      max-history: 7
+      total-size-cap: 100MB
+
+server:
+  address: 127.0.0.1
+  port: 8087
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
+    disable-swagger-default-url: true
+
+authlab:
+  recovery:
+    from: ${MAIL_FROM:${spring.mail.username}}
+    origin: http://localhost:4207
+  jwt:
+    issuer: ${JWT_ISSUER:https://authlab.local}
+    audience: ${JWT_AUDIENCE:authlab-api}
+    access-lifetime: 15m
+    session-lifetime: 30d
+  keys:
+    private-path: ${JWT_PRIVATE_KEY_PATH:${user.home}/.config/authlab/private.pem}
+    public-path: ${JWT_PUBLIC_KEY_PATH:${user.home}/.config/authlab/public.pem}

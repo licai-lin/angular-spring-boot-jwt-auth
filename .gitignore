@@ -1,0 +1,16 @@
+.DS_Store
+.idea/
+.vscode/
+*.iml
+.env*
+!.env.example
+*.pem
+*.key
+*.log
+logs/
+target/
+node_modules/
+.angular/
+dist/
+coverage/
+frontend/src/api-origin.ts

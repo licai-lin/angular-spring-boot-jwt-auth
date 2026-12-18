@@ -1,0 +1,40 @@
+<header class="bg-white border-b border-black/7">
+  <div
+    class="mx-auto flex max-w-6xl items-center justify-between h-18 px-3 min-[360px]:px-5 sm:px-10"
+  >
+    <a
+      routerLink="/"
+      class="flex items-center gap-2 text-lg min-[360px]:text-xl font-bold tracking-tight"
+      ><img src="leaf.svg" alt="" width="32" />AuthDemo</a
+    >
+    <nav class="flex items-center gap-3 sm:gap-7 text-sm font-semibold">
+      @if (account.signedIn()) {
+        <a routerLink="/profile">Profile</a>
+        <button class="outline-action" (click)="logout()" [disabled]="account.busy()">
+          Log out
+        </button>
+      } @else {
+        <a routerLink="/login" routerLinkActive="text-forest" ariaCurrentWhenActive="page"
+          >Log in</a
+        >
+        <a routerLink="/register" class="outline-action">Register</a>
+      }
+    </nav>
+  </div>
+</header>
+<main class="grow grid place-items-center px-4 py-8 sm:py-12">
+  <section
+    class="w-full max-w-[448px] rounded-3xl overflow-hidden bg-white shadow-[0_10px_40px_#233d2c0b] border border-black/7"
+  >
+    <img src="valley.svg" class="w-full" alt="" />
+    <div class="px-6 sm:px-10 pt-7 pb-9">
+      @if (error() && account.signedIn()) {
+        <p role="alert">{{ error() }}</p>
+      }
+      <router-outlet />
+    </div>
+  </section>
+</main>
+<footer class="py-5 text-center text-[13px] text-muted border-t border-black/6">
+  © 2026 AuthDemo
+</footer>

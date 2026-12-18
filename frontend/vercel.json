@@ -1,0 +1,10 @@
+{
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist/authdemo/browser",
+  "rewrites": [{"source": "/(.*)", "destination": "/index.html"}],
+  "headers": [{"source": "/(.*)", "headers": [
+    {"key": "Referrer-Policy", "value": "no-referrer"},
+    {"key": "X-Frame-Options", "value": "DENY"},
+    {"key": "X-Content-Type-Options", "value": "nosniff"}
+  ]}]
+}
