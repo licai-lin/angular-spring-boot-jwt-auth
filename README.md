@@ -1,5 +1,7 @@
 # AuthDemo
 
+**[Try the live demo](https://angular-spring-boot-jwt-auth.vercel.app/login)** · [Follow a session](#follow-a-session)
+
 Explore JWT authentication with Angular 22, Spring Boot 4.2 and PostgreSQL 17. Create a test account, inspect requests, then refresh the session and compare the old and new token IDs.
 
 ![AuthDemo login screen](docs/authdemo.png)
@@ -46,7 +48,9 @@ Angular account form
 
 Angular's route guard controls navigation. Spring Security enforces access. In Java, `@Valid` checks request DTOs before the controller runs. `@Transactional` groups database writes. Flyway applies the schema and Hibernate validates it at startup.
 
-For a direct API check, run these requests without credentials. Expect 200 and 401 respectively.
+The [live API health endpoint](https://springauthdemoapi.vercel.app/actuator/health) returns `{"status":"UP"}` when the backend is healthy.
+
+To check your local API, run these requests without credentials. Expect 200 and 401 respectively.
 
 ```sh
 curl -i http://localhost:8087/actuator/health
