@@ -63,3 +63,22 @@ curl -i http://localhost:8087/api/v1/users/me
 The Java tests use disposable PostgreSQL containers and test keys. Angular tests cover navigation, refresh concurrency, logout and a lost refresh response.
 
 Deploy the two directories independently using the [production checklist](full-stack-notes/production-checklist.md). SMTP delivery is optional and disabled when the sender is blank.
+
+## Automatic deployments
+
+[GitHub Actions](.github/workflows/ci.yml) runs the backend and frontend jobs in parallel on pull requests targeting main and pushes to main. You can also run both jobs manually from the Actions tab.
+
+```text
+Pull request → Spring Boot tests + Docker build
+             → Angular tests + production build
+
+Push to main
+├── GitHub Actions runs both jobs again
+├── Vercel builds and deploys through its Git integration
+└── After CI passes, Actions checks both Vercel commit statuses
+    └── Verify the login page, API health and login CORS policy
+```
+
+Use pull requests and wait for both test jobs before merging. A direct push starts CI and deployment independently. A failed check reports an error and does not roll back a deployment. Manual workflow runs skip the production check.
+
+Production credentials stay in Vercel. The workflow uses GitHub's read-only token and needs no Vercel token. If either Vercel project is renamed or a domain changes, update the [deployment check](.github/scripts/check-production.sh) and the frontend build origin in the workflow. The check expects both project statuses for the pushed commit.
