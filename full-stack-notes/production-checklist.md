@@ -2,16 +2,13 @@
 
 ## PostgreSQL on Neon
 
-The ignored backend/.env keeps local Docker credentials separate from PROD_DB_URL, PROD_DB_USERNAME and PROD_DB_PASSWORD. The prod profile reads deployment environment variables. Map those three values to DB_URL, DB_USERNAME and DB_PASSWORD on the backend host only. Remove surrounding shell quotes when entering values in a secret manager. Do not upload the entire file.
+- [ ] Import only the ignored `backend/.env.vercel` into the backend project's Production environment. Keep the development file `backend/.env` local. Never upload either file to Angular or commit them. Keep production credentials out of preview deployments.
+- [ ] Use PORT=8080 and SPRING_PROFILES_ACTIVE=prod. Confirm JWT_ISSUER and FRONTEND_ORIGIN match the assigned backend and frontend HTTPS origins respectively. Check JWT_AUDIENCE and both Base64 signing key variables before deploying.
+- [ ] Keep DB_URL on the direct Neon host because Flyway shares the URL. Preserve sslmode=verify-full, the Java default SSL factory, channelBinding=require and currentSchema=authdemo. Set DB_USERNAME and DB_PASSWORD for authdemo_runtime. Use FLYWAY_USERNAME and FLYWAY_PASSWORD for authdemo_migrator. Keep the owner login out of the deployment.
+- [ ] Verify Flyway versions 1 and 1.1 and Hibernate validation. The runtime role has SELECT, INSERT and UPDATE on users and refresh_tokens. Review grants separately for any new tables. Confirm the runtime cannot create objects or change Flyway history.
+- [ ] Rotate exposed credentials, verify backups and test startup after idle time. Use separate keys and databases for preview environments.
 
-- [ ] Before deployment, replace the pooled endpoint with a direct JDBC endpoint because Flyway currently shares DB_URL. Keep sslmode=verify-full and channelBinding=require. The Java SSL factory uses the JVM trust store. Use a restricted runtime role instead of the database owner.
-
-- [ ] Create a dedicated empty database or branch. Use the direct host for migrations. Keep credentials in backend secrets only.
-- [ ] Convert the Neon URL to a JDBC URL without embedded credentials. Set DB_URL to `jdbc:postgresql://<direct-host>:5432/<database>?sslmode=verify-full`. Supply DB_USERNAME and DB_PASSWORD separately. Use the actual password, decoding URL escapes if copied from a URI.
-- [ ] Set FLYWAY_USERNAME and FLYWAY_PASSWORD for a separate migration owner. Give the runtime role schema usage and only required data access on users and refresh_tokens. Arrange grants with the owner before accepting traffic. Check that the runtime role cannot alter tables.
-- [ ] Confirm Flyway applied 1 and 1.1, Hibernate validation passes, TLS verifies the server identity and backups can be restored. Check connection limits and first request latency after idle time.
-
-## Spring Boot on a Docker host such as Railway
+## Spring Boot container
 
 - [ ] Confirm Docker packages `target/authdemo-backend-*.jar` and deployment logs identify the Spring service as `authdemo-backend`. Update any service-name filters in monitoring.
 
