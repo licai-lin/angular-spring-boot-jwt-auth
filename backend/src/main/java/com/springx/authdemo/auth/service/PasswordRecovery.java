@@ -4,19 +4,16 @@ import java.net.URI;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.env.Environment;
 import org.springframework.core.env.Profiles;
-import org.springframework.core.task.TaskExecutor;
-import org.springframework.core.task.TaskRejectedException;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Service;
 
 /**
- * Handles "Forgot password" requests. A background worker checks the account
- * and sends a reset link so the caller does not have to wait for the mail server.
+ * Handles "Forgot password" requests. Wait for SMTP before returning so delivery
+ * does not depend on a worker running after the HTTP response.
  * The password changes only when the user submits a valid token and a new password.
  */
 @Service
@@ -26,15 +23,12 @@ public class PasswordRecovery {
 
     private final AuthRateLimiter limiter;
     private final PasswordService passwords;
-    private final TaskExecutor executor;
     private final JavaMailSender mail;
     private final String from;
     private final String origin;
 
-    // Spring uses @Qualifier to select the recovery worker pool and @Value to read
-    // the sender address and the website where users choose a new password.
     public PasswordRecovery(AuthRateLimiter limiter, PasswordService passwords,
-            @Qualifier("recoveryExecutor") TaskExecutor executor, JavaMailSender mail,
+            JavaMailSender mail,
             @Value("${authlab.recovery.from}") String from,
             @Value("${authlab.recovery.origin}") URI origin, Environment environment) {
 
@@ -50,7 +44,6 @@ public class PasswordRecovery {
         }
         this.limiter = limiter;
         this.passwords = passwords;
-        this.executor = executor;
         this.mail = mail;
         this.from = from;
         this.origin = origin.toString();
@@ -69,15 +62,7 @@ public class PasswordRecovery {
         if (from.isBlank()) {
             return;
         }
-        // Queue even unknown addresses so response timing does not depend on account
-        // existence.
-
-        try {
-            executor.execute(() -> deliver(email));
-        } catch (TaskRejectedException exception) {
-            // This request was dropped. The usual response does not guarantee delivery.
-            LOG.warn("Password recovery queue is full");
-        }
+        deliver(email);
     }
 
     /**

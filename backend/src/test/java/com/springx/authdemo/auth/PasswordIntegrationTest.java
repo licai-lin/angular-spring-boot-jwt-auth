@@ -15,6 +15,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
+import org.springframework.mail.MailAuthenticationException;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -129,7 +130,21 @@ class PasswordIntegrationTest extends ApiTest {
         }
         submit("forgot-password", Map.of("email", email)).andExpect(status().isTooManyRequests())
                 .andExpect(header().exists("Retry-After"));
-        verify(mail, after(200).never()).send(any(SimpleMailMessage.class));
+        verify(mail, never()).send(any(SimpleMailMessage.class));
+    }
+
+    @Test
+    void attemptsMailOnRequestThreadAndStillAcceptsAuthenticationFailure() throws Exception {
+        register(email).andExpect(status().isCreated());
+        Thread requestThread = Thread.currentThread();
+        doAnswer(invocation -> {
+            assertThat(Thread.currentThread()).isSameAs(requestThread);
+            throw new MailAuthenticationException("SMTP authentication failed");
+        }).when(mail).send(any(SimpleMailMessage.class));
+
+        forgot();
+
+        verify(mail).send(any(SimpleMailMessage.class));
     }
 
     private void forgot() throws Exception {
@@ -141,7 +156,7 @@ class PasswordIntegrationTest extends ApiTest {
         clearInvocations(mail);
         forgot();
         var sent = ArgumentCaptor.forClass(SimpleMailMessage.class);
-        verify(mail, timeout(5000)).send(sent.capture());
+        verify(mail).send(sent.capture());
         assertThat(sent.getValue().getTo()).containsExactly(email);
         var match = Pattern.compile("https://ui\\.authlab\\.test/reset-password#token=([A-Za-z0-9_-]{43})")
                 .matcher(sent.getValue().getText());

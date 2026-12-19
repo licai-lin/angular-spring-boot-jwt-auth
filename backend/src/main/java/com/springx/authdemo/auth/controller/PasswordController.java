@@ -55,8 +55,8 @@ public class PasswordController {
     }
 
     /**
-     * Starts recovery without signing in. A background worker checks the email address
-     * and sends a link if the account is enabled. The current password still works.
+     * For enabled accounts, wait for the mail attempt before returning HTTP 202.
+     * The current password still works.
      */
     @PostMapping(value = "/auth/forgot-password", version = ApiVersions.V1)
     @Operation(summary = "Request a reset link if the email belongs to an enabled account")
@@ -66,8 +66,8 @@ public class PasswordController {
         // Recovery limits requests by IP address and email to help prevent inbox flooding.
         recovery.request(request.email(), http.getRemoteAddr());
        
-        // The same 202 response for known and unknown addresses keeps account membership
-        // private. It does not guarantee that an email arrived.
+        // Keep the status and body identical for unknown addresses and mail failures.
+        // SMTP can still affect response time.
         return ResponseEntity.accepted().build();
     }
 
