@@ -1,7 +1,12 @@
 spring:
   mail:
     host: ${SMTP_HOST:smtp.invalid}
-    port: ${SMTP_PORT:587}
+    port: ${SMTP_PORT:465}
+    # Port 465 starts TLS immediately. Override the shared STARTTLS settings.
+    properties:
+      mail.smtp.ssl.enable: true
+      mail.smtp.starttls.enable: false
+      mail.smtp.starttls.required: false
     username: ${SMTP_USERNAME:}
     password: ${SMTP_PASSWORD:}
   main:
