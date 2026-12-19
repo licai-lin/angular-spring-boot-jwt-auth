@@ -1,6 +1,9 @@
 package com.springx.authdemo.auth.service;
 
 import java.net.URI;
+import java.util.regex.Pattern;
+
+import jakarta.mail.AuthenticationFailedException;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -20,6 +23,9 @@ import org.springframework.stereotype.Service;
 public class PasswordRecovery {
 
     private static final Logger LOG = LoggerFactory.getLogger(PasswordRecovery.class);
+
+    private static final Pattern SMTP_REPLY = Pattern.compile(
+            "^([45]\\d{2})(?:[ -]([45]\\.\\d{1,3}\\.\\d{1,3}))?(?=\\s|$|-)");
 
     private final AuthRateLimiter limiter;
     private final PasswordService passwords;
@@ -91,8 +97,22 @@ public class PasswordRecovery {
             });
         } catch (RuntimeException exception) {
             // Mail errors can include private details such as the recipient's address.
-            // Log only the error type to keep those details out of the logs.
-            LOG.error("Password recovery failed ({})", exception.getClass().getSimpleName());
+            // Log only the error type and numeric SMTP status codes.
+            LOG.error("Password recovery failed ({}) smtpStatus={}",
+                    exception.getClass().getSimpleName(), smtpStatus(exception));
         }
+    }
+
+    // Only allow numeric status codes from the provider. Never log the full reply.
+    static String smtpStatus(Throwable cause) {
+        for (int depth = 0; cause != null && depth < 8; depth++, cause = cause.getCause()) {
+            if (cause instanceof AuthenticationFailedException && cause.getMessage() != null) {
+                var match = SMTP_REPLY.matcher(cause.getMessage());
+                if (match.find()) {
+                    return match.group(2) == null ? match.group(1) : match.group(1) + " " + match.group(2);
+                }
+            }
+        }
+        return "unavailable";
     }
 }
